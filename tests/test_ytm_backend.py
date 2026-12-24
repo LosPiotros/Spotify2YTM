@@ -125,5 +125,33 @@ class YTMBackendTest(unittest.TestCase):
         self.assertFalse(self.b.connected)
 
 
+class RequestTimeout(unittest.TestCase):
+    """ytmusicapi has no timeout of its own: a stalled connection once hung a transfer for 3 hours."""
+
+    def test_every_request_gets_a_timeout(self):
+        from unittest import mock
+
+        from s2y.youtube import ytm_backend
+
+        yt = ytm_backend.YTMusic()
+        session = yt._session
+        self.assertIsInstance(session, ytm_backend._TimeoutSession)
+        with mock.patch("requests.Session.request", return_value="ok") as req:
+            session.post("https://music.youtube.com/x")
+            session.get("https://music.youtube.com/y", timeout=5)
+        self.assertEqual(req.call_args_list[0].kwargs["timeout"], ytm_backend.REQUEST_TIMEOUT_S)
+        self.assertEqual(req.call_args_list[1].kwargs["timeout"], 5)
+
+    def test_public_searcher_uses_timeout(self):
+        from s2y import transfer
+        from s2y.youtube import ytm_backend
+
+        transfer._searcher = None
+        try:
+            self.assertIsInstance(transfer.public_searcher()._session, ytm_backend._TimeoutSession)
+        finally:
+            transfer._searcher = None
+
+
 if __name__ == "__main__":
     unittest.main()

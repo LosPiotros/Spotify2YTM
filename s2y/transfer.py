@@ -43,7 +43,7 @@ def public_searcher():
     global _searcher
     with _searcher_lock:
         if _searcher is None:
-            from ytmusicapi import YTMusic
+            from .youtube.ytm_backend import YTMusic  # with a request timeout
 
             _searcher = YTMusic()
         return _searcher

@@ -12,7 +12,9 @@ import json
 import logging
 import time
 
-from ytmusicapi import YTMusic, setup
+import requests
+from ytmusicapi import YTMusic as _YTMusic
+from ytmusicapi import setup
 from ytmusicapi.models.content.enums import LikeStatus
 
 from .. import secure_store
@@ -22,6 +24,20 @@ from ..i18n import _, tr
 
 log = logging.getLogger(__name__)
 SECRET = "ytmusic_browser"
+REQUEST_TIMEOUT_S = 30
+
+
+class _TimeoutSession(requests.Session):
+    """ytmusicapi sends requests without a timeout, so one stalled connection could hang a transfer for hours.
+    Every request through this session gets a timeout (it then fails and is retried like any network error)."""
+
+    def request(self, method, url, **kwargs):
+        kwargs.setdefault("timeout", REQUEST_TIMEOUT_S)
+        return super().request(method, url, **kwargs)
+
+
+def YTMusic(auth=None) -> _YTMusic:  # noqa: N802 - drop-in for ytmusicapi.YTMusic, always with a timeout
+    return _YTMusic(auth=auth, requests_session=_TimeoutSession())
 
 
 _NOT_DONE = object()
@@ -222,7 +238,7 @@ class YTMusicBackend(YouTubeBackend):
     # ------------------------------------------------------- albums / artists
     def save_album(self, title: str, artists: list[str], searcher, year: str = "") -> str | None:
         q = f"{artists[0] if artists else ''} {title}".strip()
-        results = searcher.search(q, filter="albums", limit=10) or []
+        results = _retry(searcher.search, q, filter="albums", limit=10) or []
         best, best_s = None, 0.0
         for r in results:
             s = 0.6 * ratio(norm(title), norm(r.get("title", ""))) + 0.4 * artist_score(
@@ -242,7 +258,7 @@ class YTMusicBackend(YouTubeBackend):
         return f"{best.get('title')} ({best_s:.2f})"
 
     def follow_artist(self, name: str, searcher) -> str | None:
-        results = searcher.search(name, filter="artists", limit=5) or []
+        results = _retry(searcher.search, name, filter="artists", limit=5) or []
         for r in results:
             if r.get("browseId") and ratio(norm(name), norm(r.get("artist", ""))) >= 0.9:
                 _retry(self._y().subscribe_artists, [r["browseId"]])

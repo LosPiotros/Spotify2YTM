@@ -1,6 +1,6 @@
 [project]
 name = "spotify2ytm"
-version = "1.0.0"
+version = "1.0.1"
 description = "Free, local Windows app that moves a Spotify library (playlists, Liked Songs, albums, artists) to YouTube Music."
 readme = "README.md"
 license = "MIT"
