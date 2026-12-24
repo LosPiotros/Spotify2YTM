@@ -1,0 +1,7 @@
+# Gitleaks (secret scanner) - dev only. Third-party/vendor and tool-state folders are skipped.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Not project code"
+paths = ['''\.venv[\\/]''', '''__pycache__''', '''\.desloppify[\\/]''', '''\.ruff_cache[\\/]''']

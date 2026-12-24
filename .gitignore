@@ -1,0 +1,51 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Personal data - never commit (the app keeps them in %APPDATA%\Spotify2YTM, but just in case)
+*.sqlite3
+*.sqlite3-*
+settings.json
+secrets/
+exports/
+*.log
+*.bin
+headers*.txt
+browser.json
+oauth.json
+.env
+.env.*
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+
+# Dev tool state
+.desloppify/
+.coverage
+htmlcov/
+.ruff_cache/
+.hypothesis/
+
+# generated reports
+scorecard.png
+
+# Build output (the .exe is published as a GitHub Release, not committed)
+build/
+dist/
+*.spec
+
+# Local backups and archives
+*.bundle
+*.tgz
+*.zip
+*.sqlite3.part
+
+# More tool caches
+.pytest_cache/
+.mypy_cache/

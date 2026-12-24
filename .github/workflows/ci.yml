@@ -1,0 +1,51 @@
+# Quality checks on Windows (the only platform the app supports).
+# Prepared locally, not published yet: it starts working once the repository is on GitHub.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Ruff (lint)
+        run: python -m ruff check s2y tests tools main.py
+
+      - name: Ruff (format)
+        run: python -m ruff format --check s2y tests tools main.py
+
+      - name: Translations complete (6 languages)
+        run: python -m unittest tests.test_i18n -v
+
+      - name: Unit tests with coverage
+        run: |
+          python -m coverage run --source=s2y -m unittest discover -s tests
+          python -m coverage report
+
+      - name: Bandit (security)
+        run: python -m bandit -c pyproject.toml -r s2y main.py -q
+
+      - name: pip-audit (known vulnerabilities in dependencies)
+        run: python -m pip_audit -r requirements.txt --progress-spinner off

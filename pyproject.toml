@@ -1,0 +1,44 @@
+[project]
+name = "spotify2ytm"
+version = "1.0.0"
+description = "Free, local Windows app that moves a Spotify library (playlists, Liked Songs, albums, artists) to YouTube Music."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.14"
+# runtime dependencies are listed (and pinned) in requirements.txt, which start.bat installs
+dynamic = ["dependencies"]
+
+[project.urls]
+Homepage = "https://github.com/LosPiotros/Spotify2YTM"
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }
+
+# ---------------------------------------------------------------- Ruff (lint + format)
+[tool.ruff]
+target-version = "py314"
+line-length = 120
+extend-exclude = [".desloppify", "build", "dist"]
+
+[tool.ruff.lint]
+# F = real errors (undefined names, unused imports), E/W = pycodestyle, B = bugbear (likely bugs)
+select = ["E", "F", "W", "B"]
+ignore = ["E501"]  # long lines - style only
+
+[tool.ruff.format]
+quote-style = "preserve"
+
+# ---------------------------------------------------------------- Bandit (security lint)
+[tool.bandit]
+# skipped checks were reviewed by hand:
+#   B101 asserts only narrow types; B105 flagged strings are secret *names* / token URLs, not values;
+#   B110 try/except/pass is best-effort (stream fix, GUI event emit); B404/B603 subprocess only with fixed
+#   argument lists and no shell; B606 os.startfile on the app's own folders and files
+skips = ["B101", "B105", "B110", "B404", "B603", "B606"]
+exclude_dirs = [".venv", "tests", ".desloppify", "build", "dist"]
+
+# ---------------------------------------------------------------- Pyright (editor type checking)
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
+pythonVersion = "3.14"

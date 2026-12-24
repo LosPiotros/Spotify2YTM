@@ -1,0 +1,8 @@
+# Dev tools only - not needed to run the app.
+-r requirements.txt
+ruff>=0.8
+coverage>=7.10
+bandit>=1.8
+pip-audit>=2.7
+hypothesis>=6.100
+pyinstaller>=6.20,<7  # only for tools/build_exe.py

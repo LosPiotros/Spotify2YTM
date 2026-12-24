@@ -1,0 +1,6 @@
+# Runtime dependencies (tested on Windows 11, Python 3.14).
+# ytmusicapi is unofficial and YouTube changes often break it, so it is pinned to the tested version.
+# Upgrade deliberately: change the pin, run check.bat and a match-only dry run, then a small real transfer.
+ytmusicapi==1.12.5
+requests>=2.32,<3
+customtkinter>=6.0,<7
